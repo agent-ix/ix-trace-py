@@ -20,7 +20,8 @@ attribute, so an enabled run fails under it.
 junit_family = "xunit1"
 ```
 
-Mark tests with the ids they assert:
+Mark tests with the acceptance criterion and constraint ids they assert. Name no
+other id: `quoin evidence record` exits 1 on one.
 
 ```python
 @pytest.mark.trace("FR-001-AC-1")
@@ -35,6 +36,10 @@ QUIRE_TRACE_EMIT=1 pytest --junit-xml=junit.xml
 quoin evidence record --suite SUITE-001 --tool "pytest <version>" \
   --adapter junit --results junit.xml
 ```
+
+Record failed runs too. In a GitHub Actions job, put
+`if: ${{ !cancelled() }}` on the record step; the job still ends as failed. In
+this repository `make test-evidence` does both.
 
 ## Specification
 
