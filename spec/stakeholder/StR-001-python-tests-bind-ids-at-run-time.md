@@ -5,6 +5,10 @@ type: StR
 relationships:
   - target: "ix://agent-ix/ix-trace-py/FR-001"
     type: "satisfied_by"
+  - target: "ix://agent-ix/ix-trace-py/FR-003"
+    type: "satisfied_by"
+  - target: "ix://agent-ix/ix-trace-py/FR-004"
+    type: "satisfied_by"
 ---
 
 # StR-001: Python test authors need the ids a test verifies recorded with its result

@@ -76,8 +76,8 @@ parametrize suffix) are replaced for every tagged case.
 
 ### Failure is loud
 
-A marker argument that is not a `str` makes an enabled run fail with an error that
-names the test. A string held in a variable is a `str` at run time and is emitted;
+A marker argument that is not a `str`, or one passed by keyword, makes an enabled
+run fail with an error that names the test. A string held in a variable is a `str` at run time and is emitted;
 the static side does not bind it.
 
 `file` is required on every tagged case, and pytest's default `junit_family`
@@ -102,7 +102,7 @@ without the rename the static and execution views never join.
 | FR-001-AC-1 | With the plugin installed, a test marked `@pytest.mark.trace("FR-001-AC-1")` collects with no `PytestUnknownMarkWarning`, and the suite passes under `--strict-markers`, whether or not emission is enabled. | Test |
 | FR-001-AC-2 | While `QUIRE_TRACE_EMIT` is unset or not `1`, the JUnit file of a marked suite is identical, apart from timing attributes, to the file of the same run without the plugin installed, contains no `trace` property, and the plugin imports nothing beyond pytest and the standard library. | Test |
 | FR-001-AC-3 | While enabled, a test function carrying several markers, or one marker with several ids, has one `trace` property holding each id once; a function with no marker carries none, and a marker on its class or module adds nothing. | Test |
-| FR-001-AC-4 | While enabled, every id written is an argument of a marker on that test function; an id is never inferred from a test or file name, and a marker argument that is not a `str` fails the run naming the test. | Test |
+| FR-001-AC-4 | While enabled, every id written is an argument of a marker on that test function; an id is never inferred from a test or file name, and a marker argument that is not a `str`, or any keyword argument, fails the run naming the test. | Test |
 | FR-001-AC-5 | While enabled, a module-level test reports its bare name, a method reports `Class.method`, a method of a nested class reports `Outer.Inner.method`, and a test parametrized with two cases yields two `<testcase>` elements both named for the source function with no `[case]` suffix; for each, `name` equals `classname`, `file` is the repo-relative path, and all three equal what `quire coverage --json` reports for the same fixture. | Test |
 | FR-001-AC-6 | A marked test that fails, raises in setup or teardown, is skipped, or is marked `xfail` is recorded with the outcome pytest's own `<failure>`, `<error>` or `<skipped>` child reports, and with its ids; no outcome is written that pytest did not report. | Test |
 | FR-001-AC-7 | Under `pytest-xdist` with two or more workers, each marked test appears once with exactly its own ids, none mixed with another test's. | Test |
@@ -115,7 +115,7 @@ without the rename the static and execution views never join.
 
 | ID | Constraint | Type | Validation |
 | --- | --- | --- | --- |
-| FR-001-CON-1 | The plugin SHALL NOT merge, patch or rewrite a result file after pytest has written it (Quoin FR-120 E-8). | Design | Inspection |
+| FR-001-CON-1 | The plugin SHALL NOT merge, patch or rewrite a result file after pytest has written it (Quoin FR-120 E-8). | Design | Test |
 
 ## Dependencies
 

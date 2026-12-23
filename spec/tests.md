@@ -17,7 +17,9 @@ marker wherever it can.
 
 1. **Coverage Rule** — every acceptance criterion has at least one trace, or an
    explicit row saying why it has none.
-2. **One id, one symbol** — no trace id appears on two different tests.
+2. **A test carries what it asserts** — a test marks the criteria it asserts and
+   the test case it belongs to. A test case may be several test functions, and a
+   criterion may have several test cases.
 3. **Real runs** — emission is observed by running pytest in a subprocess over a
    fixture suite and reading the JUnit file it wrote, not by calling plugin
    internals.
@@ -26,8 +28,10 @@ marker wherever it can.
 
 | Functional Req | Acceptance Criteria | Test Cases | Status |
 |----|----|----|--------|
-| FR-001 pytest trace-marker plugin | AC-1..11; CON-1 | TC-001..TC-015 | ✅ Implemented — passing |
-| FR-002 implements decorator | AC-1..11; CON-1..4 | TC-016..TC-026 | ✅ Implemented — passing |
+| FR-001 pytest trace-marker plugin | AC-1..11; CON-1 | TC-001..TC-015, TC-027 | ✅ Implemented — passing |
+| FR-002 implements decorator | AC-1..11; CON-1..4 | TC-016..TC-026, TC-028..TC-030 | ✅ Implemented — passing |
+| FR-003 repository traces end to end | AC-1..5 | TC-031..TC-034; AC-5 unbacked, see below | ✅ Implemented — passing |
+| FR-004 public distribution | AC-1..4 | TC-035, TC-036; AC-2, AC-4 unbacked, see below | ⚠️ Not published |
 
 ## Test Case Summary
 
@@ -59,16 +63,34 @@ marker wherever it can.
 | TC-024 | A fixture package decorated with `@implements(...)` and `@ix_trace_py.implements(...)` yields one `implements` per id and no `verifies` through `quire coverage --json`; a renamed import and single-quoted, raw and triple-quoted literals run and bind nothing | E2E | P1 | FR-002-AC-9 | ✅ Passing in a local run against spec-artifacts-process v0.30.0 with quire 0.38.4 (engine 0.55.0); skips where `quire` or `quoin` is absent (the repo's CI) or no resolvable module declares `python_decorator` |
 | TC-025 | Shape rule: `""`, `"FR 2"`, `"A-1, A-2"`, `"FR-XXX"` and `"1-A"` raise `ValueError` naming the argument; `ZZ-001`, `MADEUP-042-AC-9` and `interface_004-AC-1` are accepted; no kind list exists in the package | Unit | P1 | FR-002-AC-10 | ✅ Passing |
 | TC-026 | A nested decorated definition checks its ids on each call of the enclosing function, a module-level one once at import, and both return the unchanged object | Unit | P1 | FR-002-AC-11 | ✅ Passing |
+| TC-027 | Result file is opened for writing once, by pytest's JUnit writer, and never renamed or replaced | Integration | P1 | FR-001-CON-1 | ✅ Passing |
+| TC-028 | `implements` passed to the `trace` marker fails the enabled run naming the keyword | Integration | P1 | FR-002-CON-1 | ✅ Passing |
+| TC-029 | No module of the package imports a source parser, a file reader or the extractor | Static | P1 | FR-002-CON-2 | ✅ Passing |
+| TC-030 | The package exports no `trace` name | Unit | P1 | FR-002-CON-3 | ✅ Passing |
+| TC-031 | A repository whose only setting is `junit_family` traces a marked test with no `-p` and no `-o` | E2E | P1 | FR-003-AC-1 | ✅ Passing |
+| TC-032 | That repository's `junit.xml` is recorded by `quoin evidence record` and the id is bound | E2E | P1 | FR-003-AC-2 | ✅ Passing |
+| TC-033 | Without the `junit_family` setting the run fails naming the remedy and writes no file | E2E | P1 | FR-003-AC-3 | ✅ Passing |
+| TC-034 | `quire coverage` on this repository leaves unbacked exactly the rows listed under Unbacked Criteria | E2E | P1 | FR-003-AC-4 | ✅ Passing |
+| TC-035 | `[project]` metadata is complete for a public release | Static | P1 | FR-004-AC-1 | ✅ Passing |
+| TC-036 | The release workflow is manual, tag-gated, uses Trusted Publishing and holds no secret | Static | P1 | FR-004-AC-3 | ✅ Passing |
 
 ## Constraint Coverage
 
 | Constraint | Covering evidence |
 |----|----|
-| FR-001-CON-1 | Inspection — the plugin has no post-write rewrite step (`ix_trace_py/plugin.py` only sets attributes on pytest's own reporter before it writes) |
-| FR-002-CON-1 | Inspection — `trace` is a pytest marker with no `implements` flag; `plugin.py` is unchanged |
-| FR-002-CON-2 | Inspection — `implements` only checks its arguments with a regex; no source is parsed |
-| FR-002-CON-3 | Inspection — `ix_trace_py` exports `implements` and no `trace` |
+| FR-001-CON-1 | TC-027 |
+| FR-002-CON-1 | TC-028 |
+| FR-002-CON-2 | TC-029 |
+| FR-002-CON-3 | TC-030 |
 | FR-002-CON-4 | TC-025 — no kind list in the package, `ZZ-001` accepted |
+
+## Unbacked Criteria
+
+| Criterion | Reason |
+|----|----|
+| FR-003-AC-5 | Needs a repository generated from the Python template, which is not part of this repository |
+| FR-004-AC-2 | Demonstration: a build and a clean virtualenv install, run by hand before a release |
+| FR-004-AC-4 | The package is not published to PyPI yet |
 
 ## Stakeholder Validation
 
