@@ -20,7 +20,7 @@ def test_marked():
 """
 
 
-@pytest.mark.trace("FR-001-AC-1")
+@pytest.mark.trace("FR-001-AC-1", "TC-001")
 @pytest.mark.parametrize("emit", [None, "1"])
 def test_tc001_marker_registered_and_strict(pytester, monkeypatch, emit):
     result, root = run_suite(
@@ -39,7 +39,7 @@ def _normalised(root):
     return ET.tostring(root, encoding="unicode")
 
 
-@pytest.mark.trace("FR-001-AC-2")
+@pytest.mark.trace("FR-001-AC-2", "TC-002")
 @pytest.mark.parametrize("emit", [None, "0", "true", ""])
 def test_tc002_disabled_equals_no_plugin_run(pytester, monkeypatch, emit):
     _, with_plugin = run_suite(pytester, monkeypatch, MARKED, emit=emit)
@@ -48,7 +48,7 @@ def test_tc002_disabled_equals_no_plugin_run(pytester, monkeypatch, emit):
     assert trace_of(cases(with_plugin)[0]) is None
 
 
-@pytest.mark.trace("FR-001-AC-2")
+@pytest.mark.trace("FR-001-AC-2", "TC-002")
 def test_tc002_plugin_imports_only_pytest_and_stdlib():
     import ast
     import pathlib
@@ -65,7 +65,7 @@ def test_tc002_plugin_imports_only_pytest_and_stdlib():
     assert imported <= set(sys.stdlib_module_names) | {"pytest", "_pytest"}
 
 
-@pytest.mark.trace("FR-001-AC-3")
+@pytest.mark.trace("FR-001-AC-3", "TC-003")
 def test_tc003_function_markers_one_property_each_id_once(pytester, monkeypatch):
     src = """
 import pytest
@@ -103,7 +103,7 @@ def test_module_marked_only():
     assert trace_of(by_name["test_module_marked_only"]) is None
 
 
-@pytest.mark.trace("FR-001-AC-4")
+@pytest.mark.trace("FR-001-AC-4", "TC-004")
 def test_tc004_ids_only_from_marker_arguments(pytester, monkeypatch):
     src = """
 import pytest
@@ -122,7 +122,7 @@ def test_tc_002_unmarked():
     assert trace_of(by_name["test_tc_002_unmarked"]) is None
 
 
-@pytest.mark.trace("FR-001-AC-4")
+@pytest.mark.trace("FR-001-AC-4", "TC-004")
 def test_tc004_non_str_argument_fails_naming_the_test(pytester, monkeypatch):
     src = """
 import pytest
@@ -137,7 +137,7 @@ def test_bad_marker():
     assert cases(root) == []
 
 
-@pytest.mark.trace("FR-001-AC-5")
+@pytest.mark.trace("FR-001-AC-5", "TC-005")
 def test_tc005_symbols(pytester, monkeypatch):
     src = """
 import pytest
@@ -174,7 +174,7 @@ def test_param(n):
     assert got == [(s, s, "test_sample.py") for s in expected]
 
 
-@pytest.mark.trace("FR-001-AC-6")
+@pytest.mark.trace("FR-001-AC-6", "TC-006")
 def test_tc006_outcomes_are_pytests_own(pytester, monkeypatch):
     src = """
 import pytest
@@ -237,7 +237,7 @@ def test_pass():
         assert ids_of(by_name[name]) == {ident}
 
 
-@pytest.mark.trace("FR-001-AC-7")
+@pytest.mark.trace("FR-001-AC-7", "TC-007")
 def test_tc007_xdist_each_test_once_with_own_ids(pytester, monkeypatch):
     src = "import pytest\n" + "".join(
         f'\n@pytest.mark.trace("X-{i}")\ndef test_n{i}():\n    pass\n'
@@ -252,7 +252,7 @@ def test_tc007_xdist_each_test_once_with_own_ids(pytester, monkeypatch):
     assert got == {f"test_n{i}": {f"X-{i}"} for i in range(20)}
 
 
-@pytest.mark.trace("FR-001-AC-8")
+@pytest.mark.trace("FR-001-AC-8", "TC-008")
 def test_tc008_only_pytests_own_file_is_written(pytester, monkeypatch):
     before = {p.name for p in pytester.path.iterdir()}
     run_suite(pytester, monkeypatch, MARKED)
@@ -261,7 +261,7 @@ def test_tc008_only_pytests_own_file_is_written(pytester, monkeypatch):
     assert created == {"out.xml"}
 
 
-@pytest.mark.trace("FR-001-AC-9")
+@pytest.mark.trace("FR-001-AC-9", "TC-009", "StR-001-VC-3")
 @pytest.mark.parametrize("family", ["xunit2", None])
 def test_tc009_xunit2_fails_loudly(pytester, monkeypatch, family):
     result, root = run_suite(pytester, monkeypatch, MARKED, family=family)
@@ -270,7 +270,7 @@ def test_tc009_xunit2_fails_loudly(pytester, monkeypatch, family):
     assert root is None
 
 
-@pytest.mark.trace("FR-001-AC-9")
+@pytest.mark.trace("FR-001-AC-9", "TC-009")
 @pytest.mark.parametrize("family", ["xunit1", "legacy"])
 def test_tc009_xunit1_and_legacy_carry_all_attributes(pytester, monkeypatch, family):
     result, root = run_suite(pytester, monkeypatch, MARKED, family=family)
@@ -281,7 +281,7 @@ def test_tc009_xunit1_and_legacy_carry_all_attributes(pytester, monkeypatch, fam
     assert case.get("file") == "test_sample.py"
 
 
-@pytest.mark.trace("FR-001-AC-10")
+@pytest.mark.trace("FR-001-AC-10", "TC-010")
 def test_tc010_cost_under_five_percent(pytester):
     src = "import pytest, time\n" + "".join(
         f'\n@pytest.mark.trace("P-{i}")\ndef test_n{i}():\n    time.sleep(0.004)\n'
@@ -317,12 +317,13 @@ def test_tc010_cost_under_five_percent(pytester):
     assert median(ratios) < 1.05
 
 
-@pytest.mark.trace("FR-001-AC-8")
+@pytest.mark.trace("FR-001-AC-8", "TC-008")
 def test_tc008_enabled_run_without_a_result_file_is_harmless(pytester, monkeypatch):
     src = MARKED + '\ndef doc():\n    """\n    >>> 1\n    1\n    """\n'
     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
     monkeypatch.setenv("QUIRE_TRACE_EMIT", "1")
     pytester.makepyfile(test_sample=src)
+    before = {p.name for p in pytester.path.iterdir()}
     result = pytester.runpytest(
         "-p",
         "ix_trace_py.plugin",
@@ -333,10 +334,10 @@ def test_tc008_enabled_run_without_a_result_file_is_harmless(pytester, monkeypat
         "junit_family=xunit1",
     )
     result.assert_outcomes(passed=2)
-    assert not (pytester.path / "out.xml").exists()
+    after = {p.name for p in pytester.path.iterdir()}
+    assert after - before - {"__pycache__"} == set()
 
 
-@pytest.mark.trace("FR-001-AC-9")
 def test_tc009_without_the_junit_plugin_there_is_no_family_to_check(
     pytester, monkeypatch
 ):
@@ -349,7 +350,7 @@ def test_tc009_without_the_junit_plugin_there_is_no_family_to_check(
     result.assert_outcomes(passed=1)
 
 
-@pytest.mark.trace("FR-001-AC-4")
+@pytest.mark.trace("FR-001-AC-4", "TC-015")
 @pytest.mark.parametrize("bad", ['ids="X"', '"X", why="Y"'])
 def test_tc015_marker_keyword_arguments_fail_naming_the_test(
     pytester, monkeypatch, bad
@@ -367,7 +368,7 @@ def test_kwargs():
     assert cases(root) == []
 
 
-@pytest.mark.trace("FR-001-AC-3")
+@pytest.mark.trace("FR-001-AC-3", "TC-014")
 def test_tc014_parametrize_marks_are_not_function_markers(pytester, monkeypatch):
     src = """
 import pytest
@@ -389,7 +390,7 @@ def test_only_param_marked(n):
     assert all(not ids & {"PARAM-8", "PARAM-9"} for ids in map(ids_of, cases(root)))
 
 
-@pytest.mark.trace("FR-001-AC-1")
+@pytest.mark.trace("FR-001-AC-1", "TC-012")
 def test_tc012_installed_plugin_autoloads(pytester, monkeypatch):
     """The installed entry point alone registers `trace` and emits: no `-p`,
     no conftest, plugin autoload left on."""

@@ -135,7 +135,7 @@ def run_pytest(repo: Path) -> ET.Element:
     return ET.parse(repo / "results.xml").getroot()
 
 
-@pytest.mark.trace("FR-001-AC-5")
+@pytest.mark.trace("FR-001-AC-5", "TC-005")
 @needs_quire
 def test_tc005_symbols_equal_quire_coverage(tmp_path):
     repo = make_repo(tmp_path, SHAPES)
@@ -189,7 +189,7 @@ def quire_symbols(repo: Path) -> set[tuple[str, str]]:
     }
 
 
-@pytest.mark.trace("FR-001-AC-5")
+@pytest.mark.trace("FR-001-AC-5", "TC-013")
 @needs_quire
 def test_tc013_inherited_method_keeps_the_symbol_quire_binds(tmp_path):
     repo = make_repo(tmp_path, INHERITED)
@@ -203,7 +203,7 @@ def test_tc013_inherited_method_keeps_the_symbol_quire_binds(tmp_path):
     )
 
 
-def record(repo: Path) -> dict:
+def record(repo: Path, results: str = "results.xml") -> dict:
     git(repo, "init", "-q")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "fixture")
@@ -214,14 +214,12 @@ def record(repo: Path) -> dict:
             "record",
             "--suite",
             "SUITE-001",
-            "--commit",
-            git(repo, "rev-parse", "HEAD"),
             "--tool",
-            "pytest",
+            f"pytest {pytest.__version__}",
             "--adapter",
             "junit",
             "--results",
-            "results.xml",
+            results,
             "--json",
         ],
         cwd=repo,
@@ -232,7 +230,7 @@ def record(repo: Path) -> dict:
     return json.loads(out)
 
 
-@pytest.mark.trace("FR-001-AC-11")
+@pytest.mark.trace("FR-001-AC-11", "TC-011", "StR-001-VC-1")
 @needs_quoin
 def test_tc011_passing_suite_binds_its_obligation(tmp_path):
     repo = make_repo(tmp_path, TAGGED.format(outcome="True"))
@@ -240,10 +238,13 @@ def test_tc011_passing_suite_binds_its_obligation(tmp_path):
     assert record(repo)["bound"] == ["FR-001-AC-1"]
 
 
-@pytest.mark.trace("FR-001-AC-11")
+@pytest.mark.trace("FR-001-AC-11", "TC-011", "StR-001-VC-2")
 @needs_quoin
 def test_tc011_failing_suite_binds_nothing(tmp_path):
     repo = make_repo(tmp_path, TAGGED.format(outcome="False"))
     root = run_pytest(repo)
     assert [c.tag for c in root.iter("failure")] == ["failure"]
-    assert record(repo)["bound"] == []
+    out = record(repo)
+    assert out["bound"] == []
+    (entry,) = json.loads((repo / out["run_path"]).read_text())["entries"]
+    assert (entry["outcome"], entry["traceIds"]) == ("fail", ["FR-001-AC-1"])
