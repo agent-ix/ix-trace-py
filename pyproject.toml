@@ -22,14 +22,12 @@ pytest = ">=7.0"
 black = "^26.1.0"
 poetry-dynamic-versioning = "^1.9.1"
 poethepoet = "^0.34.0"
-py-deps = "*"
-py-project = "^0.4.4"
+py-project = { version = "^0.4.4", source = "internal-pypi" }
 pytest = "^9.0.2"
 pytest-cov = "^7.0.0"
 pytest-xdist = "^3.8.0"
 pytest-json-report = "^1.5.0"
 ruff = "^0.14.13"
-pytest-results = { version = "^0.2.0", python = ">=3.12" }
 pyyaml = "^6.0.3"
 
 [tool.poetry.plugins.pytest11]
@@ -156,7 +154,7 @@ ban-relative-imports = "all"
 [[tool.poetry.source]]
 name = "internal-pypi"
 url = "https://us-west1-python.pkg.dev/agent-ix/internal-pypi/simple/"
-priority = "supplemental"
+priority = "explicit"
 
 [[tool.poetry.source]]
 name = "local-pypi"
