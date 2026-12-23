@@ -155,7 +155,7 @@ unlike the compile-time Rust attribute, executes when its definition does.
 | FR-002-CON-1 | `implements` SHALL NOT be an argument or flag of `trace`. | Design | Test |
 | FR-002-CON-2 | The package SHALL NOT parse source or import the extractor to bind a decorator; static binding is quire-rs. | Design | Test |
 | FR-002-CON-3 | The package SHALL NOT export a production `trace` decorator. | Design | Test |
-| FR-002-CON-4 | The package SHALL NOT encode which kinds exist; shape is checked and membership never is. | Design | Test (TC-025) |
+| FR-002-CON-4 | The package SHALL NOT encode which kinds exist; shape is checked and membership never is. | Design | Test |
 
 ## Dependencies
 

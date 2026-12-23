@@ -35,8 +35,9 @@ ix-trace-py` and no registry configuration.
 | FR-004-AC-2 | A wheel built from the repository and installed into a clean virtualenv runs a traced test, and the ids appear in the JUnit output. | Demonstration |
 | FR-004-AC-3 | The release workflow has `workflow_dispatch` as its only trigger; its publishing job runs only for a `v*` tag, has `id-token: write` in the `pypi` environment and publishes with `pypa/gh-action-pypi-publish`; no job of it names a password, a token or a `secrets` value. | Test |
 | FR-004-AC-4 | `pip install ix-trace-py` from public PyPI installs the release the workflow published, and the plugin loads. | Demonstration |
+| FR-004-AC-5 | The wheel and the source distribution built from the repository each contain the licence text of `LICENSE`. | Test |
 
 ## Dependencies
 
 - **Upstream**: [StR-001](../stakeholder/StR-001-python-tests-bind-ids-at-run-time.md).
-- **Downstream**: [FR-003](./FR-003-python-repository-traces-end-to-end.md), whose dependency declaration resolves against this distribution.
+- **Downstream**: [FR-003](./FR-003-python-repository-traces-end-to-end.md), whose dependency declaration will resolve against this distribution once it is published.
