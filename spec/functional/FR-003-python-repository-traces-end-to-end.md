@@ -52,7 +52,8 @@ at the repository root.
 
 The repository SHALL declare the suite in `spec/evidence/suites.md`. After the
 test step, whether the run passed or failed, it SHALL run
-`quoin evidence record --suite <SUITE-N> --commit <sha> --tool pytest --adapter junit --results junit.xml`.
+`quoin evidence record --suite <SUITE-N> --tool "pytest <version>" --adapter junit --results junit.xml`,
+where `<version>` is the exact version of the pytest that ran.
 
 ### The repository's own matrix
 

@@ -31,7 +31,7 @@ ix-trace-py` and no registry configuration.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-004-AC-1 | `pyproject.toml` declares, in its `[project]` table, the name `ix-trace-py` (normalised), a description, the licence `AGPL-3.0-or-later` with the `LICENSE` file, `README.md` as readme, the repository URL, `requires-python` and the `pytest` dependency, and registers the `pytest11` entry point. | Test |
+| FR-004-AC-1 | `pyproject.toml` declares the name `ix-trace-py` (normalised), a description, the licence `AGPL-3.0-or-later`, `README.md` as readme, the repository URL, the supported Python range and the `pytest` dependency, and registers the `pytest11` entry point; it registers no command or entry point whose module the distribution does not carry. | Test |
 | FR-004-AC-2 | A wheel built from the repository and installed into a clean virtualenv runs a traced test, and the ids appear in the JUnit output. | Demonstration |
 | FR-004-AC-3 | The release workflow has `workflow_dispatch` as its only trigger; its publishing job runs only for a `v*` tag, has `id-token: write` in the `pypi` environment and publishes with `pypa/gh-action-pypi-publish`; no job of it names a password, a token or a `secrets` value. | Test |
 | FR-004-AC-4 | `pip install ix-trace-py` from public PyPI installs the release the workflow published, and the plugin loads. | Demonstration |

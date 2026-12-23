@@ -71,7 +71,7 @@ marker wherever it can.
 | TC-032 | That repository's `junit.xml` is recorded by `quoin evidence record` and the id is bound | E2E | P1 | FR-003-AC-2 | ✅ Passing |
 | TC-033 | Without the `junit_family` setting the run fails naming the remedy and writes no file | E2E | P1 | FR-003-AC-3 | ✅ Passing |
 | TC-034 | `quire coverage` on this repository leaves unbacked exactly the rows listed under Unbacked Criteria | E2E | P1 | FR-003-AC-4 | ✅ Passing |
-| TC-035 | `[project]` metadata is complete for a public release | Static | P1 | FR-004-AC-1 | ✅ Passing |
+| TC-035 | Metadata is complete for a public release and registers no command whose module is not shipped | Static | P1 | FR-004-AC-1 | ✅ Passing |
 | TC-036 | The release workflow is manual, tag-gated, uses Trusted Publishing and holds no secret | Static | P1 | FR-004-AC-3 | ✅ Passing |
 
 ## Constraint Coverage
