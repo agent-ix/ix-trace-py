@@ -55,7 +55,7 @@ def test_flagged():
 """
 
 
-@pytest.mark.trace("FR-001-CON-1", "TC-027")
+@pytest.mark.trace("FR-001-CON-1")
 def test_tc027_the_result_file_is_written_once_by_pytest(pytester, monkeypatch):
     monkeypatch.setenv("QUIRE_TRACE_EMIT", "1")
     pytester.makeconftest(AUDIT)
@@ -70,7 +70,7 @@ def test_tc027_the_result_file_is_written_once_by_pytest(pytester, monkeypatch):
     assert writes == ["open junitxml.py"]
 
 
-@pytest.mark.trace("FR-002-CON-1", "TC-028")
+@pytest.mark.trace("FR-002-CON-1")
 def test_tc028_implements_is_not_a_flag_of_trace(pytester, monkeypatch):
     result, root = run_suite(pytester, monkeypatch, IMPLEMENTS_FLAG)
     assert result.ret != 0
@@ -78,7 +78,7 @@ def test_tc028_implements_is_not_a_flag_of_trace(pytester, monkeypatch):
     assert cases(root) == []
 
 
-@pytest.mark.trace("FR-002-CON-2", "TC-029")
+@pytest.mark.trace("FR-002-CON-2")
 def test_tc029_the_package_reads_and_parses_no_source():
     allowed = {"collections", "os", "re", "typing", "pytest", "_pytest"}
     readers = {"open", "exec", "eval", "compile", "__import__"}
@@ -94,7 +94,7 @@ def test_tc029_the_package_reads_and_parses_no_source():
                 assert node.func.id not in readers, module
 
 
-@pytest.mark.trace("FR-002-CON-3", "TC-030")
+@pytest.mark.trace("FR-002-CON-3")
 def test_tc030_the_package_exports_no_trace():
     with pytest.raises(ImportError):
         from ix_trace_py import trace  # noqa: F401

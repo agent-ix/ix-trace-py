@@ -63,7 +63,7 @@ def _snapshot(obj):
 class TestIdentity:
     """The decorator returns exactly the object it was given."""
 
-    @pytest.mark.trace("FR-002-AC-1", "TC-016")
+    @pytest.mark.trace("FR-002-AC-1")
     def test_tc016_function_is_returned_unchanged(self):
         """
         A function is decorated.
@@ -84,7 +84,7 @@ class TestIdentity:
         assert inspect.signature(out) == before_sig
         assert out(1) == 3
 
-    @pytest.mark.trace("FR-002-AC-1", "TC-016")
+    @pytest.mark.trace("FR-002-AC-1")
     def test_tc016_async_def_is_returned_unchanged(self):
         """
         A coroutine function is decorated.
@@ -100,7 +100,7 @@ class TestIdentity:
         assert inspect.iscoroutinefunction(out)
         assert asyncio.run(out(4)) == 8
 
-    @pytest.mark.trace("FR-002-AC-1", "TC-016")
+    @pytest.mark.trace("FR-002-AC-1")
     def test_tc016_method_and_staticmethod_are_returned_unchanged(self):
         """
         A method, and a staticmethod wrapper, are decorated in a class body.
@@ -125,7 +125,7 @@ class TestIdentity:
         assert implements("FR-002-AC-1")(static) is static
         assert Holder.static(5) == 5
 
-    @pytest.mark.trace("FR-002-AC-1", "TC-016")
+    @pytest.mark.trace("FR-002-AC-1")
     def test_tc016_class_is_returned_unchanged(self):
         """
         A class is decorated.
@@ -143,7 +143,7 @@ class TestIdentity:
         assert out().method(1) == 4
         assert out.static(1) == 0
 
-    @pytest.mark.trace("FR-002-AC-8", "TC-023")
+    @pytest.mark.trace("FR-002-AC-8")
     def test_tc023_decorated_is_undecorated(self):
         """
         A function is decorated with the decorator expression.
@@ -201,7 +201,7 @@ def _leaks(decorator):
 class TestNoRetainedReference:
     """No registry, closure or attribute keeps what was decorated."""
 
-    @pytest.mark.trace("FR-002-AC-2", "TC-017")
+    @pytest.mark.trace("FR-002-AC-2")
     def test_tc017_implements_changes_nothing_observable(self):
         """
         The real decorator is run through the leak check.
@@ -216,7 +216,7 @@ class TestNoRetainedReference:
         assert not _leaks(decorator)
         assert decorator is not None
 
-    @pytest.mark.trace("FR-002-AC-2", "TC-017")
+    @pytest.mark.trace("FR-002-AC-2")
     @pytest.mark.parametrize(
         "make",
         [lambda: _module_registry, _closure_registry, lambda: _attribute_marker],
@@ -238,7 +238,6 @@ class TestNoRetainedReference:
         finally:
             _REGISTRY.clear()
 
-    @pytest.mark.trace("FR-002-AC-2", "TC-017")
     def test_tc017_a_plain_identity_decorator_does_not_fail_the_check(self):
         """
         A plain identity decorator is run through the leak check.
@@ -260,7 +259,7 @@ GOOD_IDS.append("interface_004" + "-AC-" + "1")
 class TestArguments:
     """Argument validation at decoration time."""
 
-    @pytest.mark.trace("FR-002-AC-3", "TC-018")
+    @pytest.mark.trace("FR-002-AC-3")
     def test_tc018_several_and_repeated_ids_are_accepted(self):
         """
         Several ids, and a repeated id, are passed.
@@ -274,7 +273,7 @@ class TestArguments:
         assert callable(implements("A-1", "A-2"))
         assert callable(implements("A-1", "A-1"))
 
-    @pytest.mark.trace("FR-002-AC-4", "TC-019")
+    @pytest.mark.trace("FR-002-AC-4")
     def test_tc019_no_argument_raises_value_error_with_a_call(self):
         """
         `implements()` is evaluated with no argument.
@@ -288,7 +287,7 @@ class TestArguments:
         with pytest.raises(ValueError, match=r'implements\("FR-007-AC-1"\)'):
             implements()
 
-    @pytest.mark.trace("FR-002-AC-4", "TC-019")
+    @pytest.mark.trace("FR-002-AC-4")
     @pytest.mark.parametrize(
         ("args", "position", "type_name"),
         [
@@ -314,7 +313,7 @@ class TestArguments:
         assert type_name in str(info.value)
         assert f"argument {position + 1}" in str(info.value)
 
-    @pytest.mark.trace("FR-002-AC-4", "TC-019")
+    @pytest.mark.trace("FR-002-AC-4")
     def test_tc019_error_is_raised_when_the_decorator_expression_runs(self):
         """
         A bad call is written as a decorator expression on a definition.
@@ -333,7 +332,7 @@ class TestArguments:
 
         assert "never" not in locals()
 
-    @pytest.mark.trace("FR-002-AC-10", "TC-025")
+    @pytest.mark.trace("FR-002-AC-10")
     @pytest.mark.parametrize("bad", ["", "FR 2", "A-1, A-2", "FR-XXX", "1-A"])
     def test_tc025_malformed_ids_raise_value_error_naming_the_argument(self, bad):
         """
@@ -349,7 +348,7 @@ class TestArguments:
             implements(bad)
         assert repr(bad) in str(info.value)
 
-    @pytest.mark.trace("FR-002-AC-10", "TC-025")
+    @pytest.mark.trace("FR-002-AC-10")
     @pytest.mark.parametrize("good", GOOD_IDS)
     def test_tc025_shape_is_checked_and_membership_never(self, good):
         """
@@ -363,7 +362,7 @@ class TestArguments:
         """
         assert callable(implements(good))
 
-    @pytest.mark.trace("FR-002-CON-4", "TC-025")
+    @pytest.mark.trace("FR-002-CON-4")
     def test_tc025_package_holds_no_kind_list(self):
         """
         The package source is read for a kind vocabulary.
@@ -382,7 +381,7 @@ class TestArguments:
 class TestImportPosture:
     """The package imports nothing beyond the standard library."""
 
-    @pytest.mark.trace("FR-002-AC-5", "TC-020", "StR-002-VC-2")
+    @pytest.mark.trace("FR-002-AC-5")
     def test_tc020_import_works_with_pytest_unimportable(self):
         """
         A fresh interpreter blocks `pytest` and imports the package.
@@ -440,7 +439,7 @@ def _wrap(fn):
 class TestStacking:
     """The decorator composes with any other decorator in any order."""
 
-    @pytest.mark.trace("FR-002-AC-6", "TC-021")
+    @pytest.mark.trace("FR-002-AC-6")
     def test_tc021_above_and_below_another_decorator(self):
         """
         `implements` is stacked above and below a wrapping decorator `D`.
@@ -474,7 +473,7 @@ class TestStacking:
         assert below_result() == alone() == above_result() == ("wrapped", 1)
         assert type(below_result) is type(alone)
 
-    @pytest.mark.trace("FR-002-AC-6", "TC-021")
+    @pytest.mark.trace("FR-002-AC-6")
     def test_tc021_above_a_pytest_trace_marker(self):
         """
         `implements` is stacked above `pytest.mark.trace` on one definition.
@@ -532,7 +531,7 @@ def test_unmarked():
 class TestPlacement:
     """The decorator is valid in every position."""
 
-    @pytest.mark.trace("FR-002-AC-7", "TC-022")
+    @pytest.mark.trace("FR-002-AC-7")
     def test_tc022_valid_everywhere_and_test_keeps_its_trace(
         self, pytester, monkeypatch
     ):
@@ -582,7 +581,7 @@ def enclosing(ids):
 class TestEvaluationTime:
     """When the decorator expression runs, and the cost thereafter."""
 
-    @pytest.mark.trace("FR-002-AC-11", "TC-026")
+    @pytest.mark.trace("FR-002-AC-11")
     def test_tc026_nested_checks_each_call_and_module_level_once(
         self, tmp_path, monkeypatch
     ):
@@ -742,7 +741,7 @@ def test_unresolvable_modules_path_fails_not_falls_back(monkeypatch, tmp_path):
 class TestStaticBinding:
     """quire binds the decorator from the syntax tree (quire-rs FR-062)."""
 
-    @pytest.mark.trace("FR-002-AC-9", "TC-024", "StR-002-VC-1")
+    @pytest.mark.trace("FR-002-AC-9")
     @needs_quire
     def test_tc024_quire_binds_the_two_spellings_only(self, tmp_path):
         """

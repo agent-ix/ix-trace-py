@@ -83,9 +83,11 @@ def make_repo(tmp_path: Path, tests: str) -> Path:
     """A throwaway git repo holding this repo's spec and one test file."""
     repo = tmp_path / "repo"
     shutil.copytree(
-        ROOT / "spec", repo / "spec", ignore=shutil.ignore_patterns("reviews")
+        ROOT / "spec",
+        repo / "spec",
+        ignore=shutil.ignore_patterns("reviews", "runs", "bindings.json"),
     )
-    (repo / "spec" / "evidence").mkdir()
+    (repo / "spec" / "evidence").mkdir(exist_ok=True)
     (repo / "spec" / "evidence" / "suites.md").write_text(SUITES)
     (repo / "tests").mkdir()
     (repo / "tests" / "test_sample.py").write_text(tests)
@@ -135,7 +137,7 @@ def run_pytest(repo: Path) -> ET.Element:
     return ET.parse(repo / "results.xml").getroot()
 
 
-@pytest.mark.trace("FR-001-AC-5", "TC-005")
+@pytest.mark.trace("FR-001-AC-5")
 @needs_quire
 def test_tc005_symbols_equal_quire_coverage(tmp_path):
     repo = make_repo(tmp_path, SHAPES)
@@ -189,7 +191,7 @@ def quire_symbols(repo: Path) -> set[tuple[str, str]]:
     }
 
 
-@pytest.mark.trace("FR-001-AC-5", "TC-013")
+@pytest.mark.trace("FR-001-AC-5")
 @needs_quire
 def test_tc013_inherited_method_keeps_the_symbol_quire_binds(tmp_path):
     repo = make_repo(tmp_path, INHERITED)
@@ -230,7 +232,7 @@ def record(repo: Path, results: str = "results.xml") -> dict:
     return json.loads(out)
 
 
-@pytest.mark.trace("FR-001-AC-11", "TC-011", "StR-001-VC-1")
+@pytest.mark.trace("FR-001-AC-11")
 @needs_quoin
 def test_tc011_passing_suite_binds_its_obligation(tmp_path):
     repo = make_repo(tmp_path, TAGGED.format(outcome="True"))
@@ -238,7 +240,7 @@ def test_tc011_passing_suite_binds_its_obligation(tmp_path):
     assert record(repo)["bound"] == ["FR-001-AC-1"]
 
 
-@pytest.mark.trace("FR-001-AC-11", "TC-011", "StR-001-VC-2")
+@pytest.mark.trace("FR-001-AC-11")
 @needs_quoin
 def test_tc011_failing_suite_binds_nothing(tmp_path):
     repo = make_repo(tmp_path, TAGGED.format(outcome="False"))
