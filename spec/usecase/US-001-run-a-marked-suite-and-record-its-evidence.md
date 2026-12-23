@@ -26,7 +26,7 @@ an environment variable.
 ## Acceptance Examples (Illustrative)
 
 ```python
-@pytest.mark.trace("FR-001-AC-1", "TC-041")
+@pytest.mark.trace("FR-001-AC-1", "FR-001-AC-2")
 def test_lookup_returns_first_heading(): ...
 ```
 
@@ -35,7 +35,7 @@ QUIRE_TRACE_EMIT=1 pytest -o junit_family=xunit1 --junit-xml=results.xml
 ```
 
 The `<testcase>` for `test_lookup_returns_first_heading` carries
-`<property name="trace" value="FR-001-AC-1,TC-041"/>` and reports the same name
+`<property name="trace" value="FR-001-AC-1,FR-001-AC-2"/>` and reports the same name
 the extractor reports for it.
 
 ## Constraints (Contextual)

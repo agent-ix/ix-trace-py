@@ -323,6 +323,7 @@ def test_tc008_enabled_run_without_a_result_file_is_harmless(pytester, monkeypat
     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
     monkeypatch.setenv("QUIRE_TRACE_EMIT", "1")
     pytester.makepyfile(test_sample=src)
+    before = {p.name for p in pytester.path.iterdir()}
     result = pytester.runpytest(
         "-p",
         "ix_trace_py.plugin",
@@ -333,10 +334,10 @@ def test_tc008_enabled_run_without_a_result_file_is_harmless(pytester, monkeypat
         "junit_family=xunit1",
     )
     result.assert_outcomes(passed=2)
-    assert not (pytester.path / "out.xml").exists()
+    after = {p.name for p in pytester.path.iterdir()}
+    assert after - before - {"__pycache__"} == set()
 
 
-@pytest.mark.trace("FR-001-AC-9")
 def test_tc009_without_the_junit_plugin_there_is_no_family_to_check(
     pytester, monkeypatch
 ):

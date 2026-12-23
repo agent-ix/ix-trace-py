@@ -8,6 +8,9 @@ version = "0.1.0"  # Placeholder, dynamically replaced
 description = "pytest plugin that emits requirement trace ids into JUnit results"
 authors = ["Agent IX <noreply@agent-ix.com>"]
 license = "AGPL-3.0-or-later"
+readme = "README.md"
+repository = "https://github.com/agent-ix/ix-trace-py"
+classifiers = ["Framework :: Pytest"]
 packages = [{ include = "ix_trace_py" }]
 
 [tool.poetry.dependencies]
@@ -32,31 +35,31 @@ pyyaml = "^6.0.3"
 [tool.poetry.plugins.pytest11]
 "ix_trace_py.plugin" = "ix_trace_py.plugin"
 
-[tool.poetry.scripts]
-build-tools = "scripts.build_tools:main"
-
 [tool.poe.tasks]
 
 [tool.poe.tasks.version]
-cmd = "build-tools version"
+cmd = "python -m scripts.build_tools version"
 help = "Print computed version"
 
 [tool.poe.tasks.info]
-cmd = "build-tools info"
+cmd = "python -m scripts.build_tools info"
 help = "Show git and version info"
 
 [tool.poe.tasks.build]
-cmd = "build-tools build"
+cmd = "python -m scripts.build_tools build"
 help = "Build distribution (wheel + sdist)"
 
 [tool.poe.tasks.clean]
-cmd = "build-tools clean"
+cmd = "python -m scripts.build_tools clean"
 help = "Remove build artifacts"
 
 # The plugin is imported by pytest's entry-point loading, before pytest-cov
 # starts, so coverage must start first: `coverage run -m pytest`.
 [tool.poe.tasks.test]
-sequence = [{ cmd = "coverage run -m pytest" }, { cmd = "coverage report" }]
+sequence = [
+  { cmd = "coverage run -m pytest --junit-xml=junit.xml", env = { QUIRE_TRACE_EMIT = "1" } },
+  { cmd = "coverage report" },
+]
 help = "Run tests with coverage"
 
 [tool.poe.tasks.test-integrations]
@@ -114,6 +117,7 @@ shell = "py-deps use-upstream ${package} || [ $? -eq 1 ] && poetry lock"
 help = "Switch dep to upstream registry"
 
 [tool.pytest.ini_options]
+junit_family = "xunit1"
 addopts = "--json-report --json-report-file=report.json"
 
 # ALL WARNINGS MUST BE TREATED AS ERRORS, NO EXCEPTION!

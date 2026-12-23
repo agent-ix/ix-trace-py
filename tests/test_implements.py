@@ -238,7 +238,6 @@ class TestNoRetainedReference:
         finally:
             _REGISTRY.clear()
 
-    @pytest.mark.trace("FR-002-AC-2")
     def test_tc017_a_plain_identity_decorator_does_not_fail_the_check(self):
         """
         A plain identity decorator is run through the leak check.
@@ -391,7 +390,7 @@ class TestImportPosture:
           - A meta-path finder raises `ImportError` for `pytest`.
 
         Criteria:
-          - The import and a decoration succeed.
+          - The import and a decoration succeed and return the same object.
           - `sys.modules` holds no `pytest` entry afterwards.
         """
         code = textwrap.dedent("""
@@ -413,10 +412,10 @@ class TestImportPosture:
             import ix_trace_py
             from ix_trace_py import implements
 
-            @implements("FR-002-AC-5")
             def f():
                 return 1
 
+            assert implements("FR-002-AC-5")(f) is f
             assert f() == 1
             assert "pytest" not in sys.modules
             """)

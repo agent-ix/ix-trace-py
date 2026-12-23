@@ -13,6 +13,7 @@ help:
 	@echo "Available targets (via poe):"
 	@echo "  make install        - Install dependencies"
 	@echo "  make test           - Run tests"
+	@echo "  make test-evidence  - Run tests and record the result with quoin"
 	@echo "  make lint           - Run linters (ruff + black)"
 	@echo "  make format         - Format code (black + ruff --fix)"
 	@echo "  make build          - Build distribution"
@@ -49,6 +50,18 @@ shell:
 .PHONY: test
 test:
 	$(POE) test
+
+# The CI job's two steps: test, then record. The record step runs when the tests
+# fail, and the target then still fails. PYTEST is overridable.
+PYTEST ?= $(POETRY) run pytest
+
+.PHONY: test-evidence
+test-evidence:
+	@rm -f junit.xml; status=0; \
+	QUIRE_TRACE_EMIT=1 $(PYTEST) --junit-xml=junit.xml || status=$$?; \
+	quoin evidence record --suite SUITE-001 --tool "$$($(PYTEST) --version)" \
+		--adapter junit --results junit.xml || exit 1; \
+	exit $$status
 
 .PHONY: test-integrations test-it
 test-integrations test-it:

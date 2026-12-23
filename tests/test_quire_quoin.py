@@ -83,9 +83,11 @@ def make_repo(tmp_path: Path, tests: str) -> Path:
     """A throwaway git repo holding this repo's spec and one test file."""
     repo = tmp_path / "repo"
     shutil.copytree(
-        ROOT / "spec", repo / "spec", ignore=shutil.ignore_patterns("reviews")
+        ROOT / "spec",
+        repo / "spec",
+        ignore=shutil.ignore_patterns("reviews", "runs", "bindings.json"),
     )
-    (repo / "spec" / "evidence").mkdir()
+    (repo / "spec" / "evidence").mkdir(exist_ok=True)
     (repo / "spec" / "evidence" / "suites.md").write_text(SUITES)
     (repo / "tests").mkdir()
     (repo / "tests" / "test_sample.py").write_text(tests)
@@ -203,7 +205,7 @@ def test_tc013_inherited_method_keeps_the_symbol_quire_binds(tmp_path):
     )
 
 
-def record(repo: Path) -> dict:
+def record(repo: Path, results: str = "results.xml") -> dict:
     git(repo, "init", "-q")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "fixture")
@@ -214,14 +216,12 @@ def record(repo: Path) -> dict:
             "record",
             "--suite",
             "SUITE-001",
-            "--commit",
-            git(repo, "rev-parse", "HEAD"),
             "--tool",
-            "pytest",
+            f"pytest {pytest.__version__}",
             "--adapter",
             "junit",
             "--results",
-            "results.xml",
+            results,
             "--json",
         ],
         cwd=repo,
@@ -246,4 +246,7 @@ def test_tc011_failing_suite_binds_nothing(tmp_path):
     repo = make_repo(tmp_path, TAGGED.format(outcome="False"))
     root = run_pytest(repo)
     assert [c.tag for c in root.iter("failure")] == ["failure"]
-    assert record(repo)["bound"] == []
+    out = record(repo)
+    assert out["bound"] == []
+    (entry,) = json.loads((repo / out["run_path"]).read_text())["entries"]
+    assert (entry["outcome"], entry["traceIds"]) == ("fail", ["FR-001-AC-1"])

@@ -7,6 +7,40 @@ Emission is enabled by setting `QUIRE_TRACE_EMIT=1`.
 
 Status: private, pre-release. The package is not published anywhere.
 
+## Use in a repository
+
+Declare `ix-trace-py` as a dependency: a development dependency, or a runtime
+dependency if production code imports `implements`.
+
+State the JUnit family once. pytest's default, `xunit2`, drops the `file`
+attribute, so an enabled run fails under it.
+
+```toml
+[tool.pytest.ini_options]
+junit_family = "xunit1"
+```
+
+Mark tests with the acceptance criterion and constraint ids they assert. Name no
+other id: `quoin evidence record` exits 1 on one.
+
+```python
+@pytest.mark.trace("FR-001-AC-1")
+def test_lookup_returns_first_heading(): ...
+```
+
+Run the suite from the repository root and record the result. The suite is
+declared in `spec/evidence/suites.md`.
+
+```bash
+QUIRE_TRACE_EMIT=1 pytest --junit-xml=junit.xml
+quoin evidence record --suite SUITE-001 --tool "pytest <version>" \
+  --adapter junit --results junit.xml
+```
+
+Record failed runs too. In a GitHub Actions job, put
+`if: ${{ !cancelled() }}` on the record step; the job still ends as failed. In
+this repository `make test-evidence` does both.
+
 ## Specification
 
 - Emitter contract: quoin FR-120.

@@ -57,6 +57,8 @@ contract a writer must meet is the Emitter contract (E-1..E-10) of
 - The `implements` decorator, which a production function, method or class
   carries to declare the ids it implements, as an identity function that imports
   nothing beyond the standard library.
+- What a Python repository contains to trace end to end, and the public
+  distribution of this package.
 
 ### Out of Scope
 
@@ -106,6 +108,10 @@ The public surface is the `trace` marker, the environment variable
   ([FR-001](./functional/FR-001-pytest-trace-marker-plugin.md)).
 - **Functional (scope)** — the production `implements` decorator
   ([FR-002](./functional/FR-002-implements-decorator.md)).
+- **Functional (adoption)** — the contract of a traced Python repository
+  ([FR-003](./functional/FR-003-python-repository-traces-end-to-end.md)) and the
+  distribution of the package
+  ([FR-004](./functional/FR-004-public-distribution-by-trusted-publishing.md)).
 - **Stakeholder** — the need the plugin answers
   ([StR-001](./stakeholder/StR-001-python-tests-bind-ids-at-run-time.md)),
   reached through
