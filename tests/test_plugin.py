@@ -261,7 +261,7 @@ def test_tc008_only_pytests_own_file_is_written(pytester, monkeypatch):
     assert created == {"out.xml"}
 
 
-@pytest.mark.trace("FR-001-AC-9")
+@pytest.mark.trace("FR-001-AC-9", "StR-001-VC-3")
 @pytest.mark.parametrize("family", ["xunit2", None])
 def test_tc009_xunit2_fails_loudly(pytester, monkeypatch, family):
     result, root = run_suite(pytester, monkeypatch, MARKED, family=family)

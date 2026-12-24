@@ -381,7 +381,7 @@ class TestArguments:
 class TestImportPosture:
     """The package imports nothing beyond the standard library."""
 
-    @pytest.mark.trace("FR-002-AC-5")
+    @pytest.mark.trace("FR-002-AC-5", "StR-002-VC-2")
     def test_tc020_import_works_with_pytest_unimportable(self):
         """
         A fresh interpreter blocks `pytest` and imports the package.
@@ -741,7 +741,7 @@ def test_unresolvable_modules_path_fails_not_falls_back(monkeypatch, tmp_path):
 class TestStaticBinding:
     """quire binds the decorator from the syntax tree (quire-rs FR-062)."""
 
-    @pytest.mark.trace("FR-002-AC-9")
+    @pytest.mark.trace("FR-002-AC-9", "StR-002-VC-1")
     @needs_quire
     def test_tc024_quire_binds_the_two_spellings_only(self, tmp_path):
         """
