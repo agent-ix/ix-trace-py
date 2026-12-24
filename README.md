@@ -20,8 +20,10 @@ attribute, so an enabled run fails under it.
 junit_family = "xunit1"
 ```
 
-Mark tests with the acceptance criterion and constraint ids they assert. Name no
-other id: `quoin evidence record` exits 1 on one.
+Mark tests with the acceptance criterion and constraint ids they assert. A marker
+may also name a test case or validation criterion that `spec/` declares; that backs
+its row in `quire coverage` and binds nothing in Quoin. `quoin evidence record`
+exits 1 on an id that `spec/` does not declare.
 
 ```python
 @pytest.mark.trace("FR-001-AC-1")

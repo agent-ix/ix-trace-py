@@ -62,12 +62,21 @@ this repository `make test-evidence` is the job.
 
 ### Ids a marker names
 
-A `trace` marker in the repository SHALL name only acceptance criterion and
-constraint ids, which are the ids Quoin holds as obligations. `quoin evidence
-record` exits 1 when a result carries any other id, such as a test case id or the
-id of a stakeholder requirement's validation criterion, although it still records
-the run and binds the ids that match
-([Quoin FR-030-AC-32](ix://agent-ix/quoin/FR-030)).
+A `trace` marker in the repository SHALL name only ids that the repository's
+specification declares: the id of an acceptance criterion or a constraint, of a test
+case, or of a stakeholder requirement's validation criterion. That is the one rule of
+[Quoin FR-120](ix://agent-ix/quoin/FR-120), "Which ids a test may carry", and Quire
+follows it too.
+
+- A criterion or constraint is bound by its own id. A test names each one it asserts.
+- A test case or validation criterion row is backed by its own id in `quire coverage`.
+  `quoin evidence record` lists such an id as declared and exits 0. It binds a criterion
+  only when the criterion's Verification cell names the test case.
+- `quoin evidence record` exits 1 when a result carries an id that the specification does
+  not declare, although it still records the run and binds the ids that match
+  ([Quoin FR-030-AC-32](ix://agent-ix/quoin/FR-030)).
+
+Quoin before v0.54.0 exits 1 on every id that binds no criterion.
 
 ### The repository's own matrix
 
@@ -76,8 +85,8 @@ each criterion verified by test has at least one test that asserts it and carrie
 its id in a `trace` marker. A test carries an id only where it asserts that
 criterion. A criterion that no test asserts stays unbacked and is listed with the
 reason in the repository's Test Matrix; it is never tagged onto a test to make the
-matrix full. A row whose id a marker may not name, such as a validation
-criterion, is listed the same way.
+matrix full. A validation criterion that a test demonstrates is backed the same way, by
+a marker that names it.
 
 ## Acceptance Criteria
 
@@ -89,7 +98,7 @@ criterion, is listed the same way.
 | FR-003-AC-4 | In this repository, `quire coverage` reports as unbacked, among acceptance criteria, constraints and validation criteria, exactly those the Test Matrix lists as unbacked. | Test |
 | FR-003-AC-5 | A repository freshly generated from the Agent IX Python template, with its CI steps run locally, records its sample test's id as bound and `quire coverage` reports that criterion backed. | Demonstration |
 | FR-003-AC-6 | The job that tests and records, run with its marked test made to fail, still records the run, whose entry is a failure that binds nothing, and ends as failed; with the test passing it records, binds and ends as passed. | Test |
-| FR-003-AC-7 | The job of a passing run whose marker also names an id that is not an obligation ends as failed, naming the id; every id a marker of this repository names is an obligation. | Test |
+| FR-003-AC-7 | The job of a passing run whose marker names a criterion and a test case of the specification that no Verification cell names binds the criterion and ends as passed. The same job with an id that the specification does not declare ends as failed, naming the id. Every id a marker of this repository names is declared in its specification. | Test |
 
 ## Dependencies
 

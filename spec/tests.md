@@ -17,7 +17,7 @@ test, and `quire matrix` computes it.
 1. **Coverage Rule** — every acceptance criterion has at least one trace, or an
    explicit row saying why it has none.
 2. **A test carries what it asserts** — a marker names the acceptance criteria
-   and constraints the test asserts, and no other id.
+   and constraints the test asserts and the validation criteria it demonstrates.
 3. **Real runs** — emission is observed by running pytest in a subprocess over a
    fixture suite and reading the JUnit file it wrote, not by calling plugin
    internals.
@@ -33,10 +33,10 @@ test, and `quire matrix` computes it.
 
 ## Test Case Summary
 
-A marker may not name a test case id
-([FR-003](./functional/FR-003-python-repository-traces-end-to-end.md)), so
-`quire coverage` reports every row of this table as unbacked. The test function
-of row `TC-NNN` is named `test_tcNNN_*`.
+The test function of row `TC-NNN` is named `test_tcNNN_*`. The markers name the
+criteria and not the rows, so `quire coverage` reports every row of this table as
+unbacked. A marker may name a row
+([FR-003](./functional/FR-003-python-repository-traces-end-to-end.md)).
 
 | Test ID | Title | Type | Priority | Traces To |
 |----|----|----|----|----|
@@ -78,8 +78,9 @@ of row `TC-NNN` is named `test_tcNNN_*`.
 | TC-036 | The release workflow is manual, tag-gated, uses Trusted Publishing and holds no secret | Static | P1 | FR-004-AC-3 |
 | TC-037 | The test-and-record job records a failed run and still fails, and binds a passing one | E2E | P1 | FR-003-AC-6 |
 | TC-038 | The built wheel and source distribution contain the licence text | Integration | P1 | FR-004-AC-5 |
-| TC-039 | A passing run whose marker also names a test case id fails the record, naming it | E2E | P1 | FR-003-AC-7 |
-| TC-040 | Every id a marker of this repository names is an obligation | Static | P1 | FR-003-AC-7 |
+| TC-039 | A passing run whose marker also names an id that the specification does not declare fails the record, naming it | E2E | P1 | FR-003-AC-7 |
+| TC-040 | Every id a marker of this repository names is declared in its specification | Static | P1 | FR-003-AC-7 |
+| TC-041 | A passing run whose marker also names a test case row binds the criterion and ends as passed | E2E | P1 | FR-003-AC-7 |
 
 ## Stakeholder Validation
 
@@ -98,16 +99,11 @@ of row `TC-NNN` is named `test_tcNNN_*`.
 | FR-003-AC-5 | Needs a repository generated from the Python template, which is not part of this repository |
 | FR-004-AC-2 | Demonstration: a build and a clean virtualenv install, run by hand before a release |
 | FR-004-AC-4 | The package is not published to PyPI yet |
-| StR-001-VC-1 | Shown by the test named above; a marker may not name it (FR-003) |
-| StR-001-VC-2 | Shown by the test named above; a marker may not name it (FR-003) |
-| StR-001-VC-3 | Shown by the test named above; a marker may not name it (FR-003) |
-| StR-002-VC-1 | Shown by the test named above; a marker may not name it (FR-003) |
-| StR-002-VC-2 | Shown by the test named above; a marker may not name it (FR-003) |
 
 ## Verification Status
 
 `test_tc024_quire_binds_the_two_spellings_only` runs against the
 modules named by `IX_FILAMENT_MODULES_PATH`, else the installed set. Tests that
 need `quire` or `quoin` skip where those are absent, as in this repository's CI,
-so their rows rest on a local run. The extractor-side equality of the plugin's
+so their rows rest on a local run. `test_tc041_*` needs Quoin v0.54.0 or later. The extractor-side equality of the plugin's
 symbols is cross-checked by quire-rs FR-051-AC-47 and FR-051-AC-48.
