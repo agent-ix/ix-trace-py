@@ -111,17 +111,33 @@ def test_tc037_a_failed_run_is_recorded_and_still_fails(tmp_path, passes):
     assert ("FR-001-AC-1" in bindings) is passes
 
 
-@pytest.mark.trace("FR-003-AC-7")
-@needs_quoin
-def test_tc039_an_id_that_is_no_criterion_fails_the_record(tmp_path):
+def repo_also_naming(tmp_path: Path, trace_id: str) -> Path:
+    """A repository whose one test passes and names FR-001-AC-1 and `trace_id`."""
     source = TAGGED.format(outcome=True).replace(
-        '"FR-001-AC-1"', '"FR-001-AC-1", "TC-001"'
+        '"FR-001-AC-1"', f'"FR-001-AC-1", "{trace_id}"'
     )
     repo = make_repo(tmp_path, source)
     (repo / "pyproject.toml").write_text(CONFIG)
-    out = job(repo)
+    return repo
+
+
+@pytest.mark.trace("FR-003-AC-7")
+@needs_quoin
+def test_tc039_an_undeclared_id_fails_the_record(tmp_path):
+    out = job(repo_also_naming(tmp_path, "TC-999"))
     assert out.returncode != 0
-    assert "unmatched trace ids: TC-001" in out.stderr
+    assert "unmatched trace ids: TC-999" in out.stderr
+
+
+@pytest.mark.trace("FR-003-AC-7")
+@needs_quoin
+def test_tc041_a_declared_test_case_id_passes_the_record(tmp_path):
+    repo = repo_also_naming(tmp_path, "TC-001")
+    out = job(repo)
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert "unmatched" not in out.stderr
+    store = json.loads((repo / "spec/evidence/bindings.json").read_text())
+    assert [b["obligation"] for b in store["bindings"]] == ["FR-001-AC-1"]
 
 
 def marked_ids() -> set[str]:
@@ -148,10 +164,12 @@ def coverage() -> dict:
 
 @pytest.mark.trace("FR-003-AC-7")
 @needs_quire
-def test_tc040_every_id_this_repository_emits_is_an_obligation():
+def test_tc040_every_id_this_repository_emits_is_declared():
     ids = marked_ids()
     assert ids
-    assert ids <= {o["id"] for o in coverage()["obligations"]}
+    report = coverage()
+    declared = {row["id"] for row in report["obligations"] + report["minted_targets"]}
+    assert ids <= declared
 
 
 def listed_unbacked() -> set[str]:
